@@ -5,6 +5,7 @@ import {
   currentProviderID,
   usageForProvider,
   usageProviderFor,
+  usageWindowsForProvider,
 } from "@/session.ts";
 import type { ProviderState, UsageWindow } from "@/types.ts";
 import {
@@ -179,6 +180,16 @@ describe("session helpers", () => {
         },
       })?.label
     ).toBe("5h");
+    expect(
+      usageWindowsForProvider(states, "openai", {
+        codex: {
+          footerWindow: "both",
+          showFooterBar: true,
+          showSidebarBar: true,
+          sidebarWindow: "all",
+        },
+      }).map(({ label }) => label)
+    ).toStrictEqual(["5h", "weekly"]);
   });
 
   it("selects footer usage when its bar is hidden", () => {

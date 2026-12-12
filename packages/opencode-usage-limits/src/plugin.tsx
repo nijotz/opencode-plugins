@@ -1,7 +1,7 @@
 /* @jsxImportSource @opentui/solid */
 import type { JSX } from "@opentui/solid";
 import { Effect, Fiber } from "effect";
-import { createSignal } from "solid-js";
+import { createMemo, createSignal } from "solid-js";
 
 import { BottomUsage, UsageLimitsPanel } from "@/components.tsx";
 import type { UsageTheme } from "@/components.tsx";
@@ -14,8 +14,8 @@ import type { ConnectedCodexUsage } from "@/providers/codex.ts";
 import { ProviderRuntimeLive } from "@/providers/runtime/index.ts";
 import {
   currentProviderID,
-  usageForProvider,
   usageProviderFor,
+  usageWindowsForProvider,
 } from "@/session.ts";
 import type {
   ProviderID,
@@ -164,6 +164,14 @@ export const createUsageLimitsPlugin =
           snapshot().providerDisplays
         );
 
+        const windows = createMemo(() =>
+          usageWindowsForProvider(
+            snapshot().states,
+            providerID,
+            snapshot().providerDisplays
+          )
+        );
+
         return (
           <BottomUsage
             theme={context.theme}
@@ -173,11 +181,8 @@ export const createUsageLimitsPlugin =
                     ?.showFooterBar !== false
                 : true
             }
-            window={usageForProvider(
-              snapshot().states,
-              providerID,
-              snapshot().providerDisplays
-            )}
+            window={windows()[0] ?? null}
+            secondaryWindow={windows()[1] ?? null}
           />
         );
       },

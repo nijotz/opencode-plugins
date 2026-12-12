@@ -5,8 +5,8 @@ import type { ResetInstant, UsageQuota, UsageWindowKind } from "@/usage.ts";
 /** Requested sidebar window filter, or all available windows. */
 export type SidebarWindow = "all" | UsageWindowKind;
 
-/** Requested provider footer window, or the provider's automatic choice. */
-export type FooterWindow = "auto" | UsageWindowKind;
+/** Requested provider footer window, both windows, or the automatic choice. */
+export type FooterWindow = "auto" | "both" | UsageWindowKind;
 
 /** Resolved display settings for one provider. */
 export interface ProviderDisplayConfig {
@@ -16,7 +16,7 @@ export interface ProviderDisplayConfig {
   readonly showFooterBar: boolean;
   /** Sidebar quota window to display, or all provider windows. */
   readonly sidebarWindow: SidebarWindow;
-  /** Prompt-footer quota window, or the provider's automatic choice. */
+  /** Prompt-footer quota window selection. */
   readonly footerWindow: FooterWindow;
 }
 

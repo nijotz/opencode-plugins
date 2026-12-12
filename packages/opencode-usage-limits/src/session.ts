@@ -96,20 +96,24 @@ const selectUsageForProvider = (
   providerDisplays: Readonly<
     Partial<Record<ProviderID, ProviderDisplayConfig>>
   > = {}
-): { providerID: ProviderID; window: UsageWindow } | null => {
+): { providerID: ProviderID; windows: readonly UsageWindow[] } | null => {
   const usageID = providerID ? pluginProviderForOpenCode(providerID) : null;
 
-  const resolveWindow = (id: ProviderID): UsageWindow | null => {
+  const resolveWindows = (id: ProviderID): readonly UsageWindow[] => {
     const state = states.find((item) => item.id === id);
     const data = windowFromState(state);
 
     if (!data) {
-      return null;
+      return [];
     }
 
     const displayConfig = providerDisplays[id];
     const requestedWindow: FooterWindow = displayConfig?.footerWindow ?? "auto";
     const footerWindowKind = PROVIDER_REGISTRY[id]?.footerWindowKind;
+
+    if (requestedWindow === "both") {
+      return data.windows.slice(0, 2);
+    }
 
     const findForKind = (kind: UsageWindowKind) =>
       (kind === "rolling"
@@ -122,27 +126,27 @@ const selectUsageForProvider = (
     const requested = findForKind(requestedKind);
 
     if (requested) {
-      return requested;
+      return [requested];
     }
 
     if (requestedWindow !== "auto") {
       const footer = findForKind(footerWindowKind);
 
       if (footer) {
-        return footer;
+        return [footer];
       }
     }
 
-    return data.windows[0] ?? null;
+    return data.windows.slice(0, 1);
   };
 
   if (!usageID) {
     return null;
   }
 
-  const window = resolveWindow(usageID);
+  const windows = resolveWindows(usageID);
 
-  return window ? { providerID: usageID, window } : null;
+  return windows.length > 0 ? { providerID: usageID, windows } : null;
 };
 
 /**
@@ -178,4 +182,15 @@ export const usageForProvider = (
     Partial<Record<ProviderID, ProviderDisplayConfig>>
   > = {}
 ): UsageWindow | null =>
-  selectUsageForProvider(states, providerID, providerDisplays)?.window ?? null;
+  selectUsageForProvider(states, providerID, providerDisplays)?.windows[0] ??
+  null;
+
+/** Selects the active provider's windows to render in the prompt footer. */
+export const usageWindowsForProvider = (
+  states: readonly ProviderState[],
+  providerID: string | undefined,
+  providerDisplays: Readonly<
+    Partial<Record<ProviderID, ProviderDisplayConfig>>
+  > = {}
+): readonly UsageWindow[] =>
+  selectUsageForProvider(states, providerID, providerDisplays)?.windows ?? [];

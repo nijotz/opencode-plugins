@@ -74,6 +74,7 @@
         "footerWindow": {
           "enum": [
             "auto",
+            "both",
             "rolling",
             "daily",
             "weekly",

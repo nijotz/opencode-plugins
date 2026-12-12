@@ -34,6 +34,7 @@ const commonProviderFields = {
   footerWindow: defaultKey(
     Schema.Literals([
       "auto",
+      "both",
       "rolling",
       "daily",
       "weekly",
