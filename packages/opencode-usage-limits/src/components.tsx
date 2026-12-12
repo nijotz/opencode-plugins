@@ -384,8 +384,12 @@ export const BottomUsage = (props: {
       {renderWindow(props.window, props.showBar)}
       {props.secondaryWindow ? (
         <>
-          <span style={{ fg: colors.subdued }}>{" |"}</span>
-          {renderWindow(props.secondaryWindow, false)}
+          <span style={{ fg: colors.subdued }}>
+            {props.showBar && props.secondaryWindow.quota._tag !== "Balance"
+              ? " | "
+              : " |"}
+          </span>
+          {renderWindow(props.secondaryWindow, props.showBar)}
         </>
       ) : null}
     </text>

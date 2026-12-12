@@ -287,7 +287,7 @@ describe("usage-limits TUI lifecycle", () => {
     const slots = await initialize(harness);
     const footer = await renderSlot(slots, "prompt.footer.status");
 
-    expect(footer).toMatch(/5h 42%.*\| weekly 19%/u);
+    expect(footer).toMatch(/\[.{8}\] 5h 42%.*\| \[.{8}\] weekly 19%/u);
   });
 
   it("retains the previous successful state when a provider fails", async () => {
