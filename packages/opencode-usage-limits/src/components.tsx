@@ -344,7 +344,7 @@ export const UsageLimitsPanel = (props: {
 /**
  * Renders the compact active-provider usage indicator in the prompt footer.
  *
- * @param props - Active usage window and active TUI theme.
+ * @param props - Active usage windows and active TUI theme.
  * @returns Solid/OpenTUI JSX for the prompt footer slot.
  */
 export const BottomUsage = (props: {
@@ -352,6 +352,8 @@ export const BottomUsage = (props: {
   showBar: boolean;
   /** Active provider window, or `null` when no usage is available. */
   window: UsageWindow | null;
+  /** Optional second window for the same provider. */
+  secondaryWindow?: UsageWindow | null;
   /** Active OpenCode theme. */
   theme: UsageTheme;
 }) => {
@@ -361,27 +363,35 @@ export const BottomUsage = (props: {
     return null;
   }
 
-  const usedPercent = quotaUsedPercent(props.window.quota);
-  const showBar = props.showBar && props.window.quota._tag !== "Balance";
+  const renderWindow = (window: UsageWindow, showBar: boolean) => {
+    const usedPercent = quotaUsedPercent(window.quota);
+
+    return (
+      <>
+        {showBar && window.quota._tag !== "Balance" ? (
+          <span style={{ fg: dotColor(usedPercent, colors) }}>
+            {percentBar(usedPercent, 8)}
+          </span>
+        ) : null}
+        <span style={{ fg: colors.text }}> {bottomWindowMainText(window)}</span>
+        <span style={{ fg: colors.subdued }}>{windowResetText(window)}</span>
+      </>
+    );
+  };
 
   return (
     <text>
-      {showBar ? (
-        <span
-          style={{
-            fg: dotColor(usedPercent, colors),
-          }}
-        >
-          {percentBar(usedPercent, 8)}
-        </span>
+      {renderWindow(props.window, props.showBar)}
+      {props.secondaryWindow ? (
+        <>
+          <span style={{ fg: colors.subdued }}>
+            {props.showBar && props.secondaryWindow.quota._tag !== "Balance"
+              ? " | "
+              : " |"}
+          </span>
+          {renderWindow(props.secondaryWindow, props.showBar)}
+        </>
       ) : null}
-      <span style={{ fg: colors.text }}>
-        {" "}
-        {bottomWindowMainText(props.window)}
-      </span>
-      <span style={{ fg: colors.subdued }}>
-        {windowResetText(props.window)}
-      </span>
     </text>
   );
 };

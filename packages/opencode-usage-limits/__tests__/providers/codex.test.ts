@@ -363,7 +363,7 @@ describe("Codex provider", () => {
             used_percent: 100,
           },
           secondary_window: {
-            limit_window_seconds: 86_400,
+            limit_window_seconds: 604_800,
             reset_after_seconds: 7200,
             used_percent: 0,
           },
@@ -400,11 +400,13 @@ describe("Codex provider", () => {
     });
     expect(usage.windows).toMatchObject([
       {
+        kind: "rolling",
         label: "5h",
         quota: { remainingPercent: 0, usedPercent: 100 },
       },
       {
-        label: "daily",
+        kind: "weekly",
+        label: "weekly",
         quota: { remainingPercent: 100, usedPercent: 0 },
       },
     ]);

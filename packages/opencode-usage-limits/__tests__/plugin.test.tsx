@@ -90,7 +90,8 @@ const usage = <ID extends ProviderID>(id: ID): ProviderUsage<ID> => ({
 
 const createHarness = (
   initialConfig = config(),
-  sessionProviderID = "openai"
+  sessionProviderID = "openai",
+  additionalWindows: ProviderUsage["windows"] = []
 ) => {
   const scheduled: ScheduledRefresh[] = [];
   const fetches: ProviderID[] = [];
@@ -120,7 +121,12 @@ const createHarness = (
         return Effect.fail(state.fetchError);
       }
 
-      return Effect.succeed(usage(id));
+      const data = usage(id);
+
+      return Effect.succeed({
+        ...data,
+        windows: [...data.windows, ...additionalWindows],
+      });
     },
     loadConfig: () =>
       Promise.resolve(
@@ -262,6 +268,26 @@ describe("usage-limits TUI lifecycle", () => {
     await expect(
       renderSlot(registered, "prompt.footer.status")
     ).resolves.toContain("42%");
+  });
+
+  it("renders both Codex windows side by side when requested", async () => {
+    const harness = createHarness(
+      config({ providers: { codex: { enabled: true, footerWindow: "both" } } }),
+      "openai",
+      [
+        {
+          kind: "weekly",
+          label: "weekly",
+          quota: percentageQuota(Result.getOrThrow(parseUsagePercentage(19))),
+          resetsAt: new Date("2026-08-17T12:34:00.000Z"),
+        },
+      ]
+    );
+
+    const slots = await initialize(harness);
+    const footer = await renderSlot(slots, "prompt.footer.status");
+
+    expect(footer).toMatch(/\[.{8}\] 5h 42%.*\| \[.{8}\] weekly 19%/u);
   });
 
   it("retains the previous successful state when a provider fails", async () => {

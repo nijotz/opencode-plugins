@@ -255,6 +255,11 @@ const codexWindow = (
   const used = Result.isSuccess(parsedUsed) ? parsedUsed.success : null;
   const windowSeconds = value.limit_window_seconds ?? 0;
 
+  const label =
+    windowSeconds > 0 ? limitLabelForWindow(windowSeconds, fallback) : fallback;
+
+  const durationKind = windowSeconds > 0 ? "rolling" : "other";
+
   const resetAt = resetInstantOrNull(
     value.reset_at !== undefined && value.reset_at > 0
       ? new Date(value.reset_at * 1000)
@@ -262,11 +267,11 @@ const codexWindow = (
   );
 
   return {
-    kind: windowSeconds > 0 ? "rolling" : "other",
-    label:
-      windowSeconds > 0
-        ? limitLabelForWindow(windowSeconds, fallback)
-        : fallback,
+    kind:
+      label === "daily" || label === "weekly" || label === "monthly"
+        ? label
+        : durationKind,
+    label,
     quota: used === null ? unknownQuota : percentageQuota(used),
     resetsAt: resetAt,
   };
