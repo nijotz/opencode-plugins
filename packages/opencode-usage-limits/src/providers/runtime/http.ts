@@ -101,14 +101,16 @@ export type ProviderFetch = (
   init?: RequestInit
 ) => Promise<Response>;
 
+export interface ProviderHttp {
+  readonly requestJson: (
+    request: ProviderHttpRequest
+  ) => Effect.Effect<JsonValue, ProviderHttpError>;
+}
+
 /** Bounded, interruptible JSON HTTP transport with provider-safe failures. */
 export class ProviderHttpClient extends Context.Service<
   ProviderHttpClient,
-  {
-    readonly requestJson: (
-      request: ProviderHttpRequest
-    ) => Effect.Effect<JsonValue, ProviderHttpError>;
-  }
+  ProviderHttp
 >()("oc-usage-limits/ProviderHttpClient") {}
 
 const retryAfterMilliseconds = (response: Response): number | undefined => {

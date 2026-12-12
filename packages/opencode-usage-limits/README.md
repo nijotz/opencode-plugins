@@ -23,30 +23,16 @@ OpenCode TUI plugin that shows Codex, DeepSeek, Moonshot/Kimi API balances, Novi
 
 ## Install
 
-This package contains the OpenCode v2 TUI plugin and is published from the monorepo `main` branch using npm's `latest` dist-tag. Install it globally with:
-
-```bash
-opencode2 plugin add @mynameistito/opencode-usage-limits@latest -g
-```
-
-- `-g` / `--global` installs to `~/.config/opencode/cli.json`.
-- Without `-g`, installs locally to `<project>/.opencode/cli.json` (requires a git worktree).
-- `--force` replaces an existing pinned version.
-
-The CLI installs the `latest` package and updates the TUI plugin config for you. The package entrypoint is `@mynameistito/opencode-usage-limits/tui`.
-
-To configure it manually instead, add the plugin to `~/.config/opencode/cli.json`:
+Add the plugin to `~/.config/opencode/opencode.jsonc` (or to your existing `opencode.json`). OpenCode loads both the server and TUI parts from this entry:
 
 ```jsonc
 {
-  "$schema": "https://opencode.ai/v2/cli.json",
+  "$schema": "https://opencode.ai/config.json",
   "plugins": ["@mynameistito/opencode-usage-limits"],
 }
 ```
 
-OpenCode CLI/TUI plugins are configured in `cli.json`.
-
-Restart OpenCode after changing TUI plugin config.
+Remove any previous entry for this plugin from `cli.json`. A TUI-only configuration does not load the server part needed to use the active OpenCode Codex login.
 
 ### Published package contents
 
@@ -194,10 +180,11 @@ Set `baseUrl` on `minimax` to `https://api.minimaxi.com` when using the mainland
 
 Codex lookup order:
 
-1. OpenCode auth at `~/.local/share/opencode/auth.json`, provider `openai`.
-2. Codex auth file from `authPath`, default `~/.codex/auth.json`.
+1. The active OpenCode V2 OpenAI OAuth connection, resolved by OpenCode on the server.
+2. OpenCode legacy auth at `~/.local/share/opencode/auth.json`, provider `openai`.
+3. Codex CLI auth file from `authPath`, default `~/.codex/auth.json`.
 
-If an official-host request rejects the OpenCode credentials, the plugin retries with the configured or default Codex auth file.
+The server sends the active OAuth token only to ChatGPT's usage endpoint. The TUI receives usage data, not the token. Custom base URLs use only the explicit credential configuration.
 
 ZAI lookup order:
 

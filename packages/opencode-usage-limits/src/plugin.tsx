@@ -10,6 +10,7 @@ import type { CoordinatorSnapshot } from "@/coordinator.ts";
 import { usageCoordinator } from "@/coordinator.ts";
 import type { ProviderError } from "@/errors.ts";
 import { fetchProviderEffect } from "@/providers.ts";
+import type { ConnectedCodexUsage } from "@/providers/codex.ts";
 import { ProviderRuntimeLive } from "@/providers/runtime/index.ts";
 import {
   currentProviderID,
@@ -87,15 +88,20 @@ export interface UsageLimitsContext {
  * @returns Dependencies using production HTTP, filesystem, and command services.
  */
 export const makeProductionDependencies = (
-  loaders?: Pick<UsageLimitsTuiDependencies, "loadConfig" | "loadOpenCodeAuth">
+  loaders?: Pick<UsageLimitsTuiDependencies, "loadConfig" | "loadOpenCodeAuth">,
+  connectedCodexUsage?: ConnectedCodexUsage
 ): UsageLimitsTuiDependencies => {
   const selectedLoaders = loaders ?? { loadConfig, loadOpenCodeAuth };
 
   return {
     fetchProvider: (id, config, auth, timeoutMs) =>
-      fetchProviderEffect(id, config, auth, timeoutMs).pipe(
-        Effect.provide(ProviderRuntimeLive)
-      ),
+      fetchProviderEffect(
+        id,
+        config,
+        auth,
+        timeoutMs,
+        connectedCodexUsage
+      ).pipe(Effect.provide(ProviderRuntimeLive)),
     loadConfig: selectedLoaders.loadConfig,
     loadOpenCodeAuth: selectedLoaders.loadOpenCodeAuth,
     now: () => new Date(),
