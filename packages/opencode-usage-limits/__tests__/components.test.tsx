@@ -185,7 +185,12 @@ describe(UsageLimitsPanel, () => {
     const text = await renderPanelText(
       [
         {
-          data: usage(),
+          data: usage({
+            windows: [
+              usageWindow({ resetsAt: new Date(2000, 0, 1, 15, 39) }),
+              usageWindow({ label: "weekly", resetsAt: null }),
+            ],
+          }),
           id: "codex",
           label: "Codex",
           stale: false,
@@ -197,7 +202,9 @@ describe(UsageLimitsPanel, () => {
 
     expect(text).toContain("Usage Limits");
     expect(text).toContain("Codex");
-    expect(text).toContain("5h");
+    expect(text.split("\n").map((line) => line.trim())).toStrictEqual(
+      expect.arrayContaining(["5h \u00B7 now \u00B7 15:39", "weekly"])
+    );
     expect(text).toContain("42%");
     expect(text).toContain("[█████░░░░░░░]");
   });
@@ -462,7 +469,7 @@ describe(UsageLimitsPanel, () => {
 
     try {
       await setup.flush();
-      expect(setup.captureCharFrame()).toContain("5h ?");
+      expect(setup.captureCharFrame()).toContain("5h \u00B7    ?");
       expect(setup.captureCharFrame()).toContain("[░░░░░░░░]");
     } finally {
       setup.renderer.destroy();
@@ -498,6 +505,42 @@ describe(UsageLimitsPanel, () => {
     }
   });
 
+  it.each([
+    { countdown: "5d", minutes: 7200, paddedPercent: "  9%", percent: 9 },
+    { countdown: "4d23h", minutes: 7140, paddedPercent: "100%", percent: 100 },
+    { countdown: "23h59m", minutes: 1439, paddedPercent: " 10%", percent: 10 },
+  ])(
+    "keeps footer windows aligned at $percent% usage",
+    async ({ countdown, minutes, paddedPercent, percent }) => {
+      const setup = await testRender(
+        () => (
+          <BottomUsage
+            showBar={false}
+            theme={theme}
+            window={usageWindow({
+              label: "weekly",
+              quota: percentageQuota(
+                Result.getOrThrow(parseUsagePercentage(percent))
+              ),
+              resetsAt: new Date(Date.now() + (minutes * 60 - 30) * 1000),
+            })}
+            secondaryWindow={usageWindow({ resetsAt: null })}
+          />
+        ),
+        { height: 2, width: 80 }
+      );
+
+      try {
+        await setup.flush();
+        expect(setup.captureCharFrame().trim()).toBe(
+          `weekly \u00B7 ${paddedPercent} \u00B7 ${countdown.padEnd(6)} | 5h \u00B7  42%`
+        );
+      } finally {
+        setup.renderer.destroy();
+      }
+    }
+  );
+
   it("renders footer balances without a percentage or progress bar", async () => {
     const setup = await testRender(
       () => (
@@ -517,7 +560,7 @@ describe(UsageLimitsPanel, () => {
     try {
       await setup.flush();
       const text = setup.captureCharFrame();
-      expect(text).toContain("CNY balance ¥0.00 remaining");
+      expect(text).toContain("CNY balance \u00B7 \u00A50.00 remaining");
       expect(text).not.toContain("%");
       expect(text).not.toContain("[");
     } finally {

@@ -377,13 +377,15 @@ export const BottomUsage = (props: {
       <>
         {showBar && window.quota._tag !== "Balance" ? (
           <span style={{ fg: dotColor(usedPercent, colors) }}>
-            {percentBar(usedPercent, 8)}
+            {percentBar(usedPercent, 8)}{" "}
           </span>
         ) : null}
         <span style={{ fg: colors.text }}>
           {bottomWindowMainText(window, props.windowLabelStyle)}
         </span>
-        <span style={{ fg: colors.subdued }}>{windowResetText(window)}</span>
+        <span style={{ fg: colors.subdued }}>
+          {windowResetText(window, undefined, "footer")}
+        </span>
       </>
     );
   };
@@ -393,11 +395,7 @@ export const BottomUsage = (props: {
       {renderWindow(props.window, props.showBar)}
       {props.secondaryWindow ? (
         <>
-          <span style={{ fg: colors.subdued }}>
-            {props.showBar && props.secondaryWindow.quota._tag !== "Balance"
-              ? " | "
-              : " |"}
-          </span>
+          <span style={{ fg: colors.subdued }}>{" | "}</span>
           {renderWindow(props.secondaryWindow, props.showBar)}
         </>
       ) : null}

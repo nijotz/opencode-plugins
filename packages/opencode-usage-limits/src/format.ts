@@ -2,6 +2,8 @@ import type { UsageWindow, WindowLabelStyle } from "@/types.ts";
 import type { BalanceQuota, UsageQuota } from "@/usage.ts";
 import { quotaUsedPercent } from "@/usage.ts";
 
+const FIELD_SEPARATOR = " \u00B7 ";
+
 /**
  * Formats a positive duration in seconds into the compact label used by the TUI.
  *
@@ -10,10 +12,11 @@ import { quotaUsedPercent } from "@/usage.ts";
  * appear as zero minutes remaining.
  *
  * @param seconds - Duration, in seconds, until the event occurs.
+ * @param separator - Space between units, or empty for the compact footer.
  * @returns A short human-readable duration such as `3m`, `2h 15m`, or `1d 4h`.
  */
-const duration = (seconds: number | null): string => {
-  if (seconds === null || !Number.isFinite(seconds) || seconds <= 0) {
+const duration = (seconds: number, separator: string): string => {
+  if (!Number.isFinite(seconds) || seconds <= 0) {
     return "now";
   }
 
@@ -35,13 +38,15 @@ const duration = (seconds: number | null): string => {
       return `${hours}.5h`;
     }
 
-    return `${hours}h ${remainder}m`;
+    return `${hours}h${separator}${remainder}m`;
   }
 
   const days = Math.floor(hours / 24);
   const hourRemainder = hours % 24;
 
-  return hourRemainder === 0 ? `${days}d` : `${days}d ${hourRemainder}h`;
+  return hourRemainder === 0
+    ? `${days}d`
+    : `${days}d${separator}${hourRemainder}h`;
 };
 
 /**
@@ -157,30 +162,41 @@ export const formatWindowLabel = (
  *
  * @param window - The active provider usage window to summarize.
  * @param style - Display style for the window label.
- * @returns A compact quota label such as `daily 42%` or `$12.34 remaining`.
+ * @returns A compact quota label with right-aligned percentages.
  */
 export const bottomWindowMainText = (
   window: UsageWindow,
   style?: WindowLabelStyle
 ): string =>
-  `${formatWindowLabel(window.label, style)} ${formatQuotaText(window.quota)}`;
+  `${formatWindowLabel(window.label, style)}${FIELD_SEPARATOR}${formatQuotaText(window.quota).padStart(4)}`;
 
 /**
  * Formats the reset suffix for a usage window.
  *
  * @param window - The usage window whose reset time should be rendered.
- * @returns A leading-space suffix such as ` resets 12m`, or an empty string when
+ * @param now - The time to measure the countdown from.
+ * @param placement - The footer compacts and right-aligns the countdown.
+ * @returns A dot-separated reset suffix, or an empty string when
  *   the provider did not report a reset countdown.
  */
 export const windowResetText = (
   window: UsageWindow,
-  now: Date = new Date()
-): string =>
-  window.resetsAt === null
-    ? ""
-    : ` · ${duration(
-        Math.ceil((window.resetsAt.getTime() - now.getTime()) / 1000)
-      )}`;
+  now: Date = new Date(),
+  placement: "sidebar" | "footer" = "sidebar"
+): string => {
+  if (window.resetsAt === null) {
+    return "";
+  }
+
+  const compact = placement === "footer";
+
+  const countdown = duration(
+    Math.ceil((window.resetsAt.getTime() - now.getTime()) / 1000),
+    compact ? "" : " "
+  );
+
+  return `${FIELD_SEPARATOR}${compact ? countdown.padEnd(6) : countdown}`;
+};
 
 /**
  * Renders a Unicode block progress bar for usage percentage.
@@ -249,11 +265,13 @@ export const formatTimestamp = (date: Date): string => {
  * Formats the absolute reset time for a usage window.
  *
  * @param window - The usage window whose reset time should be rendered.
- * @returns A leading-space suffix such as ` 23:15`, or an empty string when
+ * @returns A dot-separated time suffix, or an empty string when
  *   the provider did not report a reset time.
  */
 export const windowResetTime = (window: UsageWindow): string =>
-  window.resetsAt === null ? "" : ` ${formatTimestamp(window.resetsAt)}`;
+  window.resetsAt === null
+    ? ""
+    : `${FIELD_SEPARATOR}${formatTimestamp(window.resetsAt)}`;
 
 /**
  * Builds a count-based suffix string when the window has both current and total.

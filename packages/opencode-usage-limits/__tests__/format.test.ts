@@ -45,7 +45,7 @@ describe("format helpers", () => {
   it("formats usage window main labels", () => {
     expect(windowMainText(usageWindow())).toBe("5h: 42%");
     expect(bottomWindowMainText(usageWindow({ label: "daily" }))).toBe(
-      "daily 42%"
+      "daily \u00B7  42%"
     );
   });
 
@@ -81,7 +81,9 @@ describe("format helpers", () => {
     const window = usageWindow({ label: "USD balance", quota });
 
     expect(windowMainText(window)).toBe("USD balance: $12.34 remaining");
-    expect(bottomWindowMainText(window)).toBe("USD balance $12.34 remaining");
+    expect(bottomWindowMainText(window)).toBe(
+      "USD balance \u00B7 $12.34 remaining"
+    );
   });
 
   it("formats unitized USD count quotas as spending amounts", () => {
@@ -99,7 +101,7 @@ describe("format helpers", () => {
       bottomWindowMainText(
         usageWindow({ label: "spend", quota, resetsAt: null })
       )
-    ).toBe("spend $25.50 / $100.00 used");
+    ).toBe("spend \u00B7 $25.50 / $100.00 used");
   });
 
   it("appends used only to percentage-style component text", () => {
@@ -122,7 +124,7 @@ describe("format helpers", () => {
     ).toBe("CNY balance: ¥0.00 remaining");
     expect(
       bottomWindowMainText(usageWindow({ label: "credits", quota: credits }))
-    ).toBe("credits 12.5 credits remaining");
+    ).toBe("credits \u00B7 12.5 credits remaining");
   });
 
   it("keeps tiny positive currency balances visible", () => {
@@ -227,7 +229,7 @@ describe("format helpers", () => {
   it("formats absolute reset time", () => {
     expect(
       windowResetTime(usageWindow({ resetsAt: new Date(2026, 5, 23, 23, 59) }))
-    ).toBe(" 23:59");
+    ).toBe(" \u00B7 23:59");
     expect(windowResetTime(usageWindow({ resetsAt: null }))).toBe("");
   });
 });

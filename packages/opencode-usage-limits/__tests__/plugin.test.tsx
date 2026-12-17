@@ -288,7 +288,9 @@ describe("usage-limits TUI lifecycle", () => {
     const slots = await initialize(harness);
     const footer = await renderSlot(slots, "prompt.footer.status");
 
-    expect(footer).toMatch(/\[.{8}\] 5h 42%.*\| \[.{8}\] weekly 19%/u);
+    expect(footer.trim()).toMatch(
+      /^\[.{8}\] 5h \u00B7 {2}42% \u00B7 [ \da-z.]+ \| \[.{8}\] weekly \u00B7 {2}19% \u00B7 [ \da-z.]+$/u
+    );
   });
 
   it("shows short labels in both slots without changing window selection", async () => {
@@ -320,7 +322,7 @@ describe("usage-limits TUI lifecycle", () => {
 
     expect(sidebar).toContain("1w");
     expect(sidebar).not.toContain("5h");
-    expect(footer).toContain("1w 19%");
+    expect(footer.trim()).toMatch(/^\[.{8}\] 1w \u00B7 {2}19%$/u);
   });
 
   it("retains the previous successful state when a provider fails", async () => {
