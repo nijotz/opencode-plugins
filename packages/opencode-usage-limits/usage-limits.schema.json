@@ -10,6 +10,7 @@
     "refreshIntervalSeconds": { "type": "number", "minimum": 15 },
     "requestTimeoutMs": { "type": "number", "minimum": 1000 },
     "showErrors": { "type": "boolean" },
+    "windowLabelStyle": { "enum": ["long", "short"], "default": "long" },
     "providers": {
       "type": "object",
       "additionalProperties": false,

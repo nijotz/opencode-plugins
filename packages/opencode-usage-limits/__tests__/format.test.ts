@@ -6,6 +6,7 @@ import {
   formatQuotaText,
   formatTimestamp,
   formatTokenCount,
+  formatWindowLabel,
   limitLabelForWindow,
   percentBar,
   tokenCountText,
@@ -46,6 +47,17 @@ describe("format helpers", () => {
     expect(bottomWindowMainText(usageWindow({ label: "daily" }))).toBe(
       "daily 42%"
     );
+  });
+
+  it.each([
+    ["daily", "1d"],
+    ["weekly", "1w"],
+    ["monthly", "1m"],
+    ["5h", "5h"],
+    ["credits", "credits"],
+  ])("shows %s as %s in short mode", (label, short) => {
+    expect(formatWindowLabel(label, "short")).toBe(short);
+    expect(formatWindowLabel(label, "long")).toBe(label);
   });
 
   it("uses a placeholder for unknown percentages", () => {

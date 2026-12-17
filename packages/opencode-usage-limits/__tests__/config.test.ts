@@ -203,7 +203,17 @@ describe("configuration parsing", () => {
       refreshIntervalSeconds: 15,
       requestTimeoutMs: 1000,
       showErrors: false,
+      windowLabelStyle: "long",
     });
+  });
+
+  it("accepts short window labels and rejects unknown styles", () => {
+    const result = parseUsageLimitsConfig({ windowLabelStyle: "short" });
+
+    expect(Result.getOrThrow(result).windowLabelStyle).toBe("short");
+    expect(
+      Result.isFailure(parseUsageLimitsConfig({ windowLabelStyle: "compact" }))
+    ).toBeTruthy();
   });
 
   it("parses every provider field and redacts API keys", () => {

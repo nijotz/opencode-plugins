@@ -4,6 +4,7 @@
   "refreshIntervalSeconds": 60,
   "requestTimeoutMs": 10000,
   "showErrors": true,
+  "windowLabelStyle": "long",
   "providers": {
     "alibaba-token-plan": {
       "enabled": true,

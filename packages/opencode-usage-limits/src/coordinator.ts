@@ -19,6 +19,7 @@ import type {
   ProviderState,
   ProviderUsage,
   ResolvedUsageLimitsConfig,
+  WindowLabelStyle,
 } from "@/types.ts";
 
 export interface CoordinatorSnapshot {
@@ -32,6 +33,7 @@ export interface CoordinatorSnapshot {
   >;
   /** Whether provider errors should be shown in the sidebar. */
   readonly showErrors: boolean;
+  readonly windowLabelStyle: WindowLabelStyle;
   /** Time of the most recent completed provider refresh, if any. */
   readonly lastRefreshAt: Date | null;
 }
@@ -232,6 +234,7 @@ export const usageCoordinator = (
 
           return previous;
         }),
+        windowLabelStyle: config.windowLabelStyle,
       });
 
       if (providers.length > 0) {
@@ -333,6 +336,7 @@ export const usageCoordinator = (
           providerDisplays: providerDisplaysFor(providers),
           showErrors: config.showErrors,
           states,
+          windowLabelStyle: config.windowLabelStyle,
         });
       } else {
         lastRefreshAt = null;
@@ -342,6 +346,7 @@ export const usageCoordinator = (
           providerDisplays: {},
           showErrors: config.showErrors,
           states: [],
+          windowLabelStyle: config.windowLabelStyle,
         });
       }
 

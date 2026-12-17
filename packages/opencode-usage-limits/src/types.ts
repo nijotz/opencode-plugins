@@ -288,6 +288,9 @@ export interface ProviderConfigMap {
 /** Any provider-specific configuration. */
 export type ProviderConfig = ProviderConfigMap[ProviderID];
 
+/** Display style for day, week, and month window labels. */
+export type WindowLabelStyle = "long" | "short";
+
 /** Fully resolved plugin configuration returned by the config parser. */
 export interface ResolvedUsageLimitsConfig {
   /** Whether the plugin fetches and displays provider usage. */
@@ -300,6 +303,8 @@ export interface ResolvedUsageLimitsConfig {
   readonly requestTimeoutMs: number;
   /** Whether provider and configuration errors appear in the sidebar. */
   readonly showErrors: boolean;
+  /** Label style shared by the sidebar and footer. */
+  readonly windowLabelStyle: WindowLabelStyle;
 }
 
 /**

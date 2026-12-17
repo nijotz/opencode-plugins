@@ -71,6 +71,7 @@ const config = (
   refreshIntervalSeconds: 20,
   requestTimeoutMs: 5000,
   showErrors: true,
+  windowLabelStyle: "long",
   ...overrides,
 });
 
@@ -288,6 +289,38 @@ describe("usage-limits TUI lifecycle", () => {
     const footer = await renderSlot(slots, "prompt.footer.status");
 
     expect(footer).toMatch(/\[.{8}\] 5h 42%.*\| \[.{8}\] weekly 19%/u);
+  });
+
+  it("shows short labels in both slots without changing window selection", async () => {
+    const harness = createHarness(
+      config({
+        providers: {
+          codex: {
+            enabled: true,
+            footerWindow: "weekly",
+            sidebarWindow: "weekly",
+          },
+        },
+        windowLabelStyle: "short",
+      }),
+      "openai",
+      [
+        {
+          kind: "weekly",
+          label: "weekly",
+          quota: percentageQuota(Result.getOrThrow(parseUsagePercentage(19))),
+          resetsAt: null,
+        },
+      ]
+    );
+
+    const slots = await initialize(harness);
+    const sidebar = await renderSlot(slots, "sidebar.content");
+    const footer = await renderSlot(slots, "prompt.footer.status");
+
+    expect(sidebar).toContain("1w");
+    expect(sidebar).not.toContain("5h");
+    expect(footer).toContain("1w 19%");
   });
 
   it("retains the previous successful state when a provider fails", async () => {

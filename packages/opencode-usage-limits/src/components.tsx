@@ -7,6 +7,7 @@ import {
   bottomWindowMainText,
   formatQuotaText,
   formatTimestamp,
+  formatWindowLabel,
   percentBar,
   windowResetText,
   windowResetTime,
@@ -16,6 +17,7 @@ import type {
   ProviderState,
   SidebarWindow,
   UsageWindow,
+  WindowLabelStyle,
 } from "@/types.ts";
 import { quotaUsedPercent } from "@/usage.ts";
 
@@ -124,6 +126,7 @@ const dotColor = (usedPercent: number | null, theme: ThemeColors): RGBA => {
 const UsageWindowRows = (props: {
   showBar: boolean;
   theme: ThemeColors;
+  windowLabelStyle?: WindowLabelStyle;
   windows: readonly UsageWindow[];
 }) => (
   <For each={props.windows}>
@@ -137,7 +140,7 @@ const UsageWindowRows = (props: {
           <text>
             <span style={{ fg: props.theme.subdued }}>{"  "}</span>
             <span style={{ fg: props.theme.text }}>
-              <b>{window.label}</b>
+              <b>{formatWindowLabel(window.label, props.windowLabelStyle)}</b>
             </span>
             <span style={{ fg: props.theme.subdued }}>
               {windowResetText(window)}
@@ -209,6 +212,7 @@ export const UsageLimitsPanel = (props: {
   states: readonly ProviderState[];
   /** Whether provider errors should be included in the panel. */
   showErrors: boolean;
+  windowLabelStyle?: WindowLabelStyle;
   /** Active OpenCode theme. */
   theme: UsageTheme;
   /** Timestamp of the last completed refresh, or `null` before the first. */
@@ -315,6 +319,7 @@ export const UsageLimitsPanel = (props: {
                 <UsageWindowRows
                   showBar={displayConfigFor(state).showSidebarBar}
                   theme={colors}
+                  windowLabelStyle={props.windowLabelStyle}
                   windows={filteredWindowsFor(state, state.data.windows)}
                 />
               ) : null}
@@ -322,6 +327,7 @@ export const UsageLimitsPanel = (props: {
                 <UsageWindowRows
                   showBar={displayConfigFor(state).showSidebarBar}
                   theme={colors}
+                  windowLabelStyle={props.windowLabelStyle}
                   windows={filteredWindowsFor(state, state.previous.windows)}
                 />
               ) : null}
@@ -350,6 +356,7 @@ export const UsageLimitsPanel = (props: {
 export const BottomUsage = (props: {
   /** Whether to render a usage bar before the text. */
   showBar: boolean;
+  windowLabelStyle?: WindowLabelStyle;
   /** Active provider window, or `null` when no usage is available. */
   window: UsageWindow | null;
   /** Optional second window for the same provider. */
@@ -373,7 +380,9 @@ export const BottomUsage = (props: {
             {percentBar(usedPercent, 8)}
           </span>
         ) : null}
-        <span style={{ fg: colors.text }}> {bottomWindowMainText(window)}</span>
+        <span style={{ fg: colors.text }}>
+          {bottomWindowMainText(window, props.windowLabelStyle)}
+        </span>
         <span style={{ fg: colors.subdued }}>{windowResetText(window)}</span>
       </>
     );

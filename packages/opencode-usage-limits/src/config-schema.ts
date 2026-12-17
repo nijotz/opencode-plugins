@@ -179,6 +179,7 @@ const configSchema = Schema.Struct({
     10_000
   ),
   showErrors: defaultKey(Schema.Boolean, true),
+  windowLabelStyle: defaultKey(Schema.Literals(["long", "short"]), "long"),
 });
 
 const decodeConfig = Schema.decodeUnknownResult(configSchema, {

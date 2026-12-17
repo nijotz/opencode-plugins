@@ -1,4 +1,4 @@
-import type { UsageWindow } from "@/types.ts";
+import type { UsageWindow, WindowLabelStyle } from "@/types.ts";
 import type { BalanceQuota, UsageQuota } from "@/usage.ts";
 import { quotaUsedPercent } from "@/usage.ts";
 
@@ -124,14 +124,46 @@ export const formatQuotaText = (
 export const windowMainText = (window: UsageWindow): string =>
   `${window.label}: ${formatQuotaText(window.quota)}`;
 
+/** Shortens standard window labels without changing window selection. */
+export const formatWindowLabel = (
+  label: string,
+  style: WindowLabelStyle = "long"
+): string => {
+  if (style === "short") {
+    switch (label) {
+      case "daily": {
+        return "1d";
+      }
+
+      case "weekly": {
+        return "1w";
+      }
+
+      case "monthly": {
+        return "1m";
+      }
+
+      default: {
+        return label;
+      }
+    }
+  }
+
+  return label;
+};
+
 /**
  * Builds the compact prompt-footer text for the active provider's primary window.
  *
  * @param window - The active provider usage window to summarize.
+ * @param style - Display style for the window label.
  * @returns A compact quota label such as `daily 42%` or `$12.34 remaining`.
  */
-export const bottomWindowMainText = (window: UsageWindow): string =>
-  `${window.label} ${formatQuotaText(window.quota)}`;
+export const bottomWindowMainText = (
+  window: UsageWindow,
+  style?: WindowLabelStyle
+): string =>
+  `${formatWindowLabel(window.label, style)} ${formatQuotaText(window.quota)}`;
 
 /**
  * Formats the reset suffix for a usage window.

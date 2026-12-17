@@ -28,6 +28,7 @@ const config: ResolvedUsageLimitsConfig = {
   refreshIntervalSeconds: 15,
   requestTimeoutMs: 1000,
   showErrors: true,
+  windowLabelStyle: "long",
 };
 
 const usage = <ID extends ProviderID>(id: ID): ProviderUsage<ID> => ({
