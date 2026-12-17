@@ -34,6 +34,7 @@ describe("production plugin dependencies", () => {
       refreshIntervalSeconds: 15,
       requestTimeoutMs: 1000,
       showErrors: true,
+      windowLabelStyle: "long",
     };
 
     let configLoads = 0;

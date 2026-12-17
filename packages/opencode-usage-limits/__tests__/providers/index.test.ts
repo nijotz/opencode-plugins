@@ -94,6 +94,7 @@ describe("provider manifest", () => {
         refreshIntervalSeconds: 60,
         requestTimeoutMs: 1000,
         showErrors: true,
+        windowLabelStyle: "long",
       })
     ).toStrictEqual([
       ["codex", { enabled: true, label: "Codex" }],

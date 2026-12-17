@@ -71,6 +71,7 @@ export const DEFAULT_CONFIG: ResolvedUsageLimitsConfig = {
   refreshIntervalSeconds: 60,
   requestTimeoutMs: 10_000,
   showErrors: true,
+  windowLabelStyle: "long",
 };
 
 const isMissingFile = (error: Error): boolean =>

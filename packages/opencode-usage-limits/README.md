@@ -103,6 +103,8 @@ Disabled providers are hidden:
 
 Top-level `enabled` is the plugin master switch, and `showErrors` controls error text globally. Each provider's `enabled` controls fetching. Provider `showSidebarBar` and `showFooterBar` independently control its sidebar and footer displays without stopping refreshes; both default to `true`.
 
+Set top-level `windowLabelStyle` to `short` to show `1d`, `1w`, and `1m` in the sidebar and footer. The default, `long`, shows `daily`, `weekly`, and `monthly`.
+
 Each provider's `sidebarWindow` can be `all`, `rolling`, `daily`, `weekly`, `monthly`, `credits`, or `other`. Rolling includes legacy `5h` labels. Each provider accepts `footerWindow` with `auto` (the provider's normal selection), or one of the same window kinds. An unavailable requested footer window falls back to the provider's automatic selection and then its first available window.
 
 Set `footerWindow` to `both` to show the first two reported windows side by side. For Codex, this shows the 5-hour and weekly windows when both are available. If only one is available, the footer shows just that window.

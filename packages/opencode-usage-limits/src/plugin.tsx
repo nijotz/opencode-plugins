@@ -129,6 +129,7 @@ export const createUsageLimitsPlugin =
       providerDisplays: {},
       showErrors: true,
       states: [],
+      windowLabelStyle: "long",
     });
 
     const disposeSidebar = context.ui.slot({
@@ -141,6 +142,7 @@ export const createUsageLimitsPlugin =
           states={snapshot().states}
           theme={context.theme}
           lastRefreshAt={snapshot().lastRefreshAt}
+          windowLabelStyle={snapshot().windowLabelStyle}
         />
       ),
     });
@@ -183,6 +185,7 @@ export const createUsageLimitsPlugin =
             }
             window={windows()[0] ?? null}
             secondaryWindow={windows()[1] ?? null}
+            windowLabelStyle={snapshot().windowLabelStyle}
           />
         );
       },
